@@ -3,13 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      version:
-        description: "릴리즈 버전 (예: v1.0)"
-        required: true
-        default: "v1.0"
 
 permissions:
   contents: write
@@ -27,21 +21,17 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Build debug APK
-        env:
-          VER: ${{ inputs.version || github.ref_name }}
         run: |
           gradle assembleDebug --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk PhoneLoad-${VER//\//-}.apk
+          cp app/build/outputs/apk/debug/app-debug.apk PhoneLoad.apk
       - uses: actions/upload-artifact@v4
         with:
           name: phone-load-apk
-          path: PhoneLoad-*.apk
-      - name: Publish release
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+          path: PhoneLoad.apk
+      - name: Publish to release "latest"
         env:
           GH_TOKEN: ${{ github.token }}
-          VER: ${{ inputs.version || github.ref_name }}
         run: |
-          gh release create "$VER" PhoneLoad-*.apk --target "$GITHUB_SHA" \
-            --title "폰 부하 모니터 $VER" \
-            --notes "CPU 코어별 클럭, 온도·발열 상태, RAM, 배터리 전류를 게이지와 실시간 그래프로 보여줍니다. 아래 APK를 받아 설치하세요."
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest PhoneLoad.apk --target "$GITHUB_SHA" \
+            --title "폰 부하 모니터 최신 빌드" --notes "빌드: ${{ github.sha }}" --latest

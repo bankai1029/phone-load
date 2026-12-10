@@ -33,5 +33,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest PhoneLoad.apk --target "$GITHUB_SHA" \
+          gh release create latest PhoneLoad.apk \
             --title "폰 부하 모니터 최신 빌드" --notes "빌드: ${{ github.sha }}" --latest

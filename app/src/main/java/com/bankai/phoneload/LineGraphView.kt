@@ -13,7 +13,7 @@ class LineGraphView(
     ctx: Context,
     private val title: String,
     private val unit: String,
-    private val color: Int,
+    private val lineColor: Int,
     private val fixedMin: Float? = null,
     private val fixedMax: Float? = null,
     private val capacity: Int = 60,
@@ -23,17 +23,17 @@ class LineGraphView(
     private val d = resources.displayMetrics.density
 
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 2.2f * d; this.color = color
+        style = Paint.Style.STROKE; strokeWidth = 2.2f * d; this.color = lineColor
         strokeJoin = Paint.Join.ROUND
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val grid = Paint().apply { this.color = Palette.GRID; strokeWidth = 1f * d }
     private val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = Palette.SUB; textSize = 13 * d }
     private val valueP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = color; textSize = 15 * d; isFakeBoldText = true; textAlign = Paint.Align.RIGHT
+        this.color = lineColor; textSize = 15 * d; isFakeBoldText = true; textAlign = Paint.Align.RIGHT
     }
     private val axisP = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = Palette.SUB; textSize = 10 * d }
-    private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+    private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = lineColor }
     private val path = Path()
     private val fillPath = Path()
 
@@ -88,7 +88,7 @@ class LineGraphView(
         }
         fillPath.lineTo(lastX, bottom); fillPath.close()
         fill.shader = LinearGradient(0f, top, 0f, bottom,
-            Palette.alpha(color, 90), Palette.alpha(color, 0), Shader.TileMode.CLAMP)
+            Palette.alpha(lineColor, 90), Palette.alpha(lineColor, 0), Shader.TileMode.CLAMP)
         c.drawPath(fillPath, fill)
         c.drawPath(path, line)
         c.drawCircle(lastX, lastY, 3.5f * d, dot)
